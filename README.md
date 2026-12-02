@@ -159,13 +159,12 @@ All event data stays inside your Home Assistant instance.
 
 CI enforces this on every push/PR (`Security` workflow):
 
-- **Dependency audit** — `npm audit` for high-severity vulnerabilities if a `package.json`/lockfile ever appears
 - **Third-party URL scan** — `scripts/external-urls.mjs` fails the build if any new external origin (a new CDN, a new script source) shows up in the card or the demo, so a dependency can never sneak in unnoticed
 - **CodeQL** — static analysis of the JavaScript for common vulnerability patterns (e.g. DOM XSS via `innerHTML`)
 
 ## Releases
 
-Releases are created automatically by GitHub Actions: push a semver tag and the `Release` workflow runs the checks (syntax, HACS validation) and publishes `dist/glass-calendar-card.js` plus the LICENSE as a GitHub release:
+Releases are created automatically by GitHub Actions: push a semver tag and the `Release` workflow runs the checks (syntax, smoke test, HACS validation) and publishes `dist/glass-calendar-card.js` plus the LICENSE as a GitHub release:
 
 ```
 git tag v1.1.0

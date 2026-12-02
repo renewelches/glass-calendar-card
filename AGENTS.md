@@ -25,12 +25,14 @@ editor. It ships as a single self-contained JavaScript file.
 ## Layout
 
 ```
-dist/glass-calendar-card.js   the entire card + editor (source of truth, ~1100 lines, plain ES5-ish JS)
+dist/glass-calendar-card.js   the entire card + editor (source of truth, ~1100 lines, plain browser JS)
 test/smoke.js                 Node smoke test (mocked DOM/HA) — run before committing
 demo/index.html               standalone demo page (no HA needed)
 scripts/external-urls.mjs     supply-chain scan: fails CI on any non-allowlisted external origin
 docs/                         screenshots used in the README
 .github/workflows/            validate.yml, security.yml, release.yml
+.github/                      dependabot.yml, pull_request_template.md
+CONTRIBUTING.md, SECURITY.md  contributor and vulnerability-reporting docs
 hacs.json                     HACS metadata (name, filename, min HA version)
 README.md                     user docs (options table, config, releases)
 ```
@@ -59,8 +61,9 @@ decision documented in the README.
 
 - **Edit `dist/glass-calendar-card.js` directly.** Never edit a copy elsewhere. The version
   constant is at the top (`var VERSION = 'x.y.z'`) and appears in the editor footer and console banner.
-- Keep the code **dependency-free and browser-native**: plain script, no imports, no transpile
-  assumptions. ES5-style `var` and function expressions are the house style in the card.
+- Keep the code **dependency-free and browser-native**: plain script that runs without
+  transpiling. ES2015 `class` for the custom elements, `var` and `function` everywhere else;
+  no `let`/`const`, arrow functions or imports.
 - **Escape everything** that lands in `innerHTML` (use the existing `esc()` helper). The smoke test
   and CodeQL guard against DOM XSS; keep this invariant.
 - Colors can be `[r,g,b]`, `"#rrggbb"`, `"r,g,b"` etc. — normalize through the existing `rgb()` helper.
@@ -81,15 +84,14 @@ minimum bar; do not commit with failing checks.
 
 ## Releases
 
-Releases are **tag-driven**, not manual:
+Releases are **tag-driven**, not manual, and only the maintainer makes them:
 
-1. Bump `VERSION` in `dist/glass-calendar-card.js` and commit (e.g. `v1.1.6`).
-2. Push the tag: `git tag v1.1.6 && git push origin v1.1.6`.
-3. The `Release` workflow runs the checks (syntax, HACS validation) and publishes a GitHub release with
-   `dist/glass-calendar-card.js` + `LICENSE`. HACS picks up the new tag automatically.
+1. Bump `VERSION` in `dist/glass-calendar-card.js` through a pull request.
+2. After the merge, the maintainer pushes the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The `Release` workflow runs the checks (syntax, smoke test, HACS validation) and publishes a
+   GitHub release with `dist/glass-calendar-card.js` + `LICENSE`. HACS picks up the new tag.
 
-`main` is release-ready at all times; keep the smoke test and the external-URL scan green before
-tagging.
+`main` is release-ready at all times.
 
 ## Security / supply chain (do not bypass)
 
@@ -100,9 +102,18 @@ tagging.
   Home Assistant instance.
 - Do not weaken or delete the `security.yml` / `validate.yml` / `release.yml` workflows.
 
+## CI
+
+- `Validate`: HACS validation, JavaScript syntax, Smoke test.
+- `Security`: Third-party URL scan, CodeQL.
+- `Release`: tag-triggered checks and publish.
+- Actions are pinned to full commit SHAs with a version comment; Dependabot updates them weekly.
+  All workflows use the same Node LTS version.
+
 ## Git workflow
 
-- `main` is the default branch; commit on it unless asked otherwise.
-- Commit messages follow the existing style: `v1.1.x: short imperative summary` (see `git log`).
+- Never push to `main`. Work on a branch and open a pull request.
+- Agents never merge, tag or release; the maintainer does.
+- Commit messages: short imperative summary; release-related commits use `v1.1.x: summary`.
 - Update the README (options table, config examples, release notes) when behavior changes.
 - Keep `hacs.json` and the README install instructions accurate — this is a HACS-distributed card.
