@@ -30,7 +30,7 @@ test/smoke.js                 Node smoke test (mocked DOM/HA) — run before com
 demo/index.html               standalone demo page (no HA needed)
 scripts/external-urls.mjs     supply-chain scan: fails CI on any non-allowlisted external origin
 docs/                         screenshots used in the README
-.github/workflows/            validate.yml, security.yml, release.yml
+.github/workflows/            validate.yml, security.yml, gitleaks.yml, release.yml
 .github/                      dependabot.yml, pull_request_template.md
 CONTRIBUTING.md, SECURITY.md  contributor and vulnerability-reporting docs
 hacs.json                     HACS metadata (name, filename, min HA version)
@@ -106,6 +106,7 @@ Releases are **tag-driven**, not manual, and only the maintainer makes them:
 
 - `Validate`: HACS validation, JavaScript syntax, Smoke test.
 - `Security`: Third-party URL scan, CodeQL.
+- `gitleaks`: secret scan on pull requests and `main`.
 - `Release`: tag-triggered checks and publish.
 - Actions are locked to commit SHAs in `.github/workflows/actions.lock`; `uses:` lines carry version tags. After changing a workflow, run `gh actions-lock` and commit the result. Never edit the lockfile by hand. Dependabot updates it weekly.
   All workflows use the same Node LTS version.
